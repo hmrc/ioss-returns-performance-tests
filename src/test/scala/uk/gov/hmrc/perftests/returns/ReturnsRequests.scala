@@ -40,8 +40,8 @@ object ReturnsRequests extends ServicesConfiguration {
   val homePage: String = s"$baseUrl$route/your-account"
   val fullUrl: String  = baseUrl + route
   val intermediaryUrl  = s"$baseUrl$route/start-return-as-intermediary/IM9001144771"
-
-  val loginUrl = baseUrlFor("auth-login-stub")
+  val loginUrl         = baseUrlFor("auth-login-stub")
+  val lastYear         = LocalDate.now().minusYears(1).getYear
 
   def inputSelectorByName(name: String): Expression[String] = s"input[name='$name']"
 
@@ -146,7 +146,7 @@ object ReturnsRequests extends ServicesConfiguration {
 
   def getStartReturn(iossNumber: String): HttpRequestBuilder =
     http("Get Start Return page")
-      .get(fullUrl + s"/$iossNumber/2023-M12/start-return")
+      .get(fullUrl + s"/$iossNumber/$lastYear-M12/start-return")
       .header("Cookie", "mdtp=#{mdtpCookie}")
       .check(css(inputSelectorByName("csrfToken"), "value").saveAs("csrfToken"))
       .check(status.in(200))
@@ -160,7 +160,7 @@ object ReturnsRequests extends ServicesConfiguration {
 
   def postStartReturn(iossNumber: String): HttpRequestBuilder =
     http("Post Start Returns")
-      .post(fullUrl + s"/$iossNumber/2023-M12/start-return")
+      .post(fullUrl + s"/$iossNumber/$lastYear-M12/start-return")
       .formParam("csrfToken", "#{csrfToken}")
       .formParam("value", true)
       .check(status.in(200, 303))
@@ -420,7 +420,7 @@ object ReturnsRequests extends ServicesConfiguration {
     http("Post Correction Year")
       .post(fullUrl + s"/$iossNumber/correction-return-year/1")
       .formParam("csrfToken", "#{csrfToken}")
-      .formParam("value", "2023")
+      .formParam("value", lastYear.toString)
       .check(status.in(200, 303))
       .check(header("Location").is(s"$route/$iossNumber/correction-return-month/1"))
 
@@ -435,7 +435,7 @@ object ReturnsRequests extends ServicesConfiguration {
     http("Post Correction Month")
       .post(fullUrl + s"/$iossNumber/correction-return-month/1")
       .formParam("csrfToken", "#{csrfToken}")
-      .formParam("value", "2023-M10")
+      .formParam("value", s"$lastYear-M10")
       .check(status.in(200, 303))
       .check(header("Location").is(s"$route/$iossNumber/correction-country/1/1"))
 
